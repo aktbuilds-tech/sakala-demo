@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sakala Hambaravi — AI vestlusabilise demo</title>
+<meta name="description" content="Sakala Hambaravi virtuaalne vestlusabiline. Aitab patsiente broneerida, vastab teenuste kohta ja juhendab hambaravi esmaabis 24/7.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1a1a2e;
+    line-height: 1.6;
+    background: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+  :root {
+    --magenta: #E3165B;
+    --magenta-dark: #B81049;
+    --magenta-soft: #FDF0F4;
+    --dark: #1a1a2e;
+    --gray-text: #5a5a6e;
+    --gray-light: #f5f5f7;
+    --border: #e8e8ec;
+  }
+  a { color: var(--magenta); text-decoration: none; }
+  a:hover { color: var(--magenta-dark); }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* HEADER */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 0;
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--dark);
+    letter-spacing: 0.5px;
+  }
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: var(--magenta);
+    transform: rotate(45deg);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 18px;
+    font-weight: 800;
+    position: relative;
+  }
+  .logo-mark span { transform: rotate(-45deg); display: block; }
+  .logo-text { display: flex; flex-direction: column; line-height: 1; gap: 4px; }
+  .logo-text .top { font-weight: 800; font-size: 18px; }
+  .logo-text .bottom { font-weight: 500; font-size: 11px; letter-spacing: 4px; color: var(--gray-text); }
+  nav {
+    display: flex;
+    gap: 32px;
+    align-items: center;
+  }
+  nav a {
+    color: var(--dark);
+    font-weight: 500;
+    font-size: 15px;
+  }
+  nav a:hover { color: var(--magenta); }
+  .lang-toggle {
+    display: flex;
+    background: var(--gray-light);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .lang-toggle button {
+    background: none;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--gray-text);
+    font-family: inherit;
+  }
+  .lang-toggle button.active {
+    background: white;
+    color: var(--magenta);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .cta-btn {
+    background: var(--magenta);
+    color: white !important;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+  .cta-btn:hover { background: var(--magenta-dark); color: white !important; }
+
+  /* HERO */
+  .hero {
+    padding: 80px 0 60px;
+    background: linear-gradient(180deg, #fff 0%, var(--magenta-soft) 100%);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+  .hero h1 {
+    font-size: 52px;
+    line-height: 1.1;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 20px;
+    letter-spacing: -1px;
+  }
+  .hero .lede {
+    font-size: 19px;
+    color: var(--gray-text);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+  .hero-features {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .hero-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--dark);
+  }
+  .hero-feature .check {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    background: var(--magenta);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  .hero-visual {
+    background: white;
+    border-radius: 16px;
+    padding: 32px;
+    box-shadow: 0 20px 60px -10px rgba(227, 22, 91, 0.15);
+    border: 1px solid var(--border);
+  }
+  .hero-visual .demo-label {
+    display: inline-block;
+    background: var(--magenta);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+  }
+  .hero-visual h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--dark);
+  }
+  .hero-visual p {
+    color: var(--gray-text);
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+  .hero-visual .arrow-down {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--magenta);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .hero-visual .arrow-down::after {
+    content: '↘';
+    font-size: 22px;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 70px 0;
+  }
+  .section-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+  .section-subtitle {
+    font-size: 17px;
+    color: var(--gray-text);
+    margin-bottom: 48px;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .feature-card {
+    padding: 28px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px -10px rgba(227, 22, 91, 0.1);
+    border-color: var(--magenta);
+  }
+  .feature-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--magenta-soft);
+    color: var(--magenta);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .feature-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--dark);
+  }
+  .feature-card p {
+    color: var(--gray-text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* SERVICES */
+  .services-section { background: var(--gray-light); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .service-pill {
+    background: white;
+    padding: 18px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--dark);
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+    cursor: default;
+  }
+  .service-pill:hover {
+    border-color: var(--magenta);
+    color: var(--magenta);
+  }
+
+  /* LOCATIONS */
+  .locations-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .location-card {
+    padding: 32px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .location-card.featured {
+    background: var(--magenta);
+    border-color: var(--magenta);
+    color: white;
+  }
+  .location-card.featured h3,
+  .location-card.featured .location-detail,
+  .location-card.featured a { color: white; }
+  .location-card .badge {
+    display: inline-block;
+    background: var(--magenta-soft);
+    color: var(--magenta);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .location-card.featured .badge {
+    background: rgba(255,255,255,0.2);
+    color: white;
+  }
+  .location-card h3 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .location-card .area {
+    color: var(--gray-text);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+  .location-card.featured .area { color: rgba(255,255,255,0.85); }
+  .location-detail {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--dark);
+  }
+  .location-detail .label {
+    font-weight: 600;
+    min-width: 70px;
+  }
+  .location-detail.hours {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .location-card.featured .location-detail.hours {
+    border-top-color: rgba(255,255,255,0.2);
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    background: var(--dark);
+    color: white;
+    text-align: center;
+  }
+  .cta-section h2 {
+    color: white;
+    font-size: 38px;
+    margin-bottom: 16px;
+  }
+  .cta-section p {
+    font-size: 18px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 32px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cta-section .arrow-hint {
+    color: var(--magenta);
+    font-size: 15px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* FOOTER */
+  footer {
+    background: white;
+    border-top: 1px solid var(--border);
+    padding: 40px 0 32px;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 48px;
+    margin-bottom: 32px;
+  }
+  .footer-grid h4 {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gray-text);
+    margin-bottom: 16px;
+  }
+  .footer-grid p, .footer-grid a {
+    font-size: 14px;
+    color: var(--dark);
+    margin-bottom: 8px;
+    display: block;
+  }
+  .footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--gray-text);
+  }
+  .demo-banner {
+    background: #fffbea;
+    border-bottom: 1px solid #f5d76e;
+    color: #8a6d00;
+    padding: 10px 24px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero h1 { font-size: 38px; }
+    .features-grid { grid-template-columns: 1fr; }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+    .locations-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+    nav { gap: 16px; }
+    nav a:not(.cta-btn) { display: none; }
+    .section-title { font-size: 28px; }
+    .cta-section h2 { font-size: 28px; }
+  }
+
+  /* Hidden language content */
+  [data-lang]:not(.active) { display: none; }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <span data-lang="et" class="active">Demo eelvaade — vestlusabiline alumises paremas nurgas. Proovige seda eesti, inglise või vene keeles.</span>
+  <span data-lang="en">Demo preview — chat assistant in the bottom right. Try it in Estonian, English, or Russian.</span>
+</div>
+
+<header>
+  <div class="container header-inner">
+    <div class="logo">
+      <div class="logo-mark"><span>@</span></div>
+      <div class="logo-text">
+        <div class="top">SAKALA</div>
+        <div class="bottom">HAMBARAVI</div>
+      </div>
+    </div>
+    <nav>
+      <a href="#meist" data-lang="et" class="active">Meist</a><a href="#about" data-lang="en">About</a>
+      <a href="#teenused" data-lang="et" class="active">Teenused</a><a href="#services" data-lang="en">Services</a>
+      <a href="#kontakt" data-lang="et" class="active">Kontakt</a><a href="#contact" data-lang="en">Contact</a>
+      <div class="lang-toggle">
+        <button onclick="setLang('et')" id="btn-et" class="active">ET</button>
+        <button onclick="setLang('en')" id="btn-en">EN</button>
+      </div>
+      <a href="#chat" class="cta-btn" data-lang="et active">Broneeri visiit</a>
+      <a href="#chat" class="cta-btn" data-lang="en">Book a visit</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <h1 data-lang="et" class="active">Hooliv hambaravi, mis vastab teie küsimustele 24/7</h1>
+      <h1 data-lang="en">Caring dental care that answers your questions 24/7</h1>
+      <p class="lede" data-lang="et">Sakala Hambaravi virtuaalne vestlusabiline aitab teid igal ajal — broneerige aega, küsige teenuste kohta või saage hambaravi esmaabi nõu, kõik kolmes keeles.</p>
+      <p class="lede" data-lang="en">Sakala Hambaravi's virtual chat assistant helps you anytime — book appointments, ask about services, or get dental first-aid advice, all in three languages.</p>
+      <div class="hero-features">
+        <div class="hero-feature">
+          <div class="check">✓</div>
+          <span data-lang="et">Vastame eesti, inglise ja vene keeles</span>
+          <span data-lang="en">We respond in Estonian, English, and Russian</span>
+        </div>
+        <div class="hero-feature">
+          <div class="check">✓</div>
+          <span data-lang="et">Aja broneerimine ühe vestluse kaudu</span>
+          <span data-lang="en">Book appointments through one conversation</span>
+        </div>
+        <div class="hero-feature">
+          <div class="check">✓</div>
+          <span data-lang="et">Hambaravi esmaabi juhised hädaolukordades</span>
+          <span data-lang="en">Dental first-aid guidance in emergencies</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <span class="demo-label" data-lang="et">PROOVIGE KOHE</span>
+      <span class="demo-label" data-lang="en">TRY IT NOW</span>
+      <h3 data-lang="et">Vestlusabiline ootab</h3>
+      <h3 data-lang="en">Chat assistant ready</h3>
+      <p data-lang="et">Klõpsake alumises paremas nurgas oleval magenta vestlusvirgul. Küsige ükskõik mida — broneerimine, teenused, hinnad, hambaravi esmaabi, lahtiolekuajad.</p>
+      <p data-lang="en">Click the magenta chat bubble in the bottom right corner. Ask anything — booking, services, pricing, dental first-aid, opening hours.</p>
+      <div class="arrow-down" data-lang="et">Vajutage seda nuppu</div>
+      <div class="arrow-down" data-lang="en">Tap that bubble</div>
+    </div>
+  </div>
+</section>
+
+<section id="teenused">
+  <div class="container">
+    <h2 class="section-title" data-lang="et">Mida vestlusabiline teeb</h2>
+    <h2 class="section-title" data-lang="en">What the chat assistant does</h2>
+    <p class="section-subtitle" data-lang="et">Loodud spetsiaalselt Sakala Hambaravi patsientide jaoks. Toimib igal kellaajal.</p>
+    <p class="section-subtitle" data-lang="en">Built specifically for Sakala Hambaravi patients. Works around the clock.</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <h3 data-lang="et">Aja broneerimine</h3>
+        <h3 data-lang="en">Appointment booking</h3>
+        <p data-lang="et">Kogub patsiendi andmed vestluses, registratuur kinnitab täpse aja ühe tööpäeva jooksul.</p>
+        <p data-lang="en">Collects patient details in conversation, reception confirms the exact time within one business day.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🦷</div>
+        <h3 data-lang="et">Teenuste info</h3>
+        <h3 data-lang="en">Services information</h3>
+        <p data-lang="et">Vastab küsimustele teenuste, lahtiolekuaegade, asukohtade ja parkimise kohta.</p>
+        <p data-lang="en">Answers questions about services, hours, locations, and parking.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚕</div>
+        <h3 data-lang="et">Hambaravi esmaabi</h3>
+        <h3 data-lang="en">Dental first-aid</h3>
+        <p data-lang="et">Hambaarsti poolt üle vaadatud esmaabi nõuanded ja kiire suunamine kliinikusse või 112-le.</p>
+        <p data-lang="en">Dentist-reviewed first-aid guidance and quick routing to the clinic or 112.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services-section">
+  <div class="container">
+    <h2 class="section-title" data-lang="et">Teenused, mida kliinik pakub</h2>
+    <h2 class="section-title" data-lang="en">Services the clinic offers</h2>
+    <p class="section-subtitle" data-lang="et">Kõik need teemad on vestlusabilisele tuttavad.</p>
+    <p class="section-subtitle" data-lang="en">All of these topics are familiar to the chat assistant.</p>
+    <div class="services-grid">
+      <div class="service-pill" data-lang="et">Hambaravi esmaabi</div><div class="service-pill" data-lang="en">Emergency dental care</div>
+      <div class="service-pill" data-lang="et">Üldhambaravi</div><div class="service-pill" data-lang="en">General dentistry</div>
+      <div class="service-pill" data-lang="et">Juureravi</div><div class="service-pill" data-lang="en">Root canal</div>
+      <div class="service-pill" data-lang="et">Implantoloogia</div><div class="service-pill" data-lang="en">Implants</div>
+      <div class="service-pill" data-lang="et">Ortodontia, breketid</div><div class="service-pill" data-lang="en">Orthodontics, braces</div>
+      <div class="service-pill" data-lang="et">Hambakroonid, proteesid</div><div class="service-pill" data-lang="en">Crowns, prosthetics</div>
+      <div class="service-pill" data-lang="et">Hammaste valgendamine</div><div class="service-pill" data-lang="en">Teeth whitening</div>
+      <div class="service-pill" data-lang="et">Üldnarkoosis hambaravi</div><div class="service-pill" data-lang="en">Treatment under anesthesia</div>
+    </div>
+  </div>
+</section>
+
+<section id="kontakt">
+  <div class="container">
+    <h2 class="section-title" data-lang="et">Kaks asukohta Tallinnas</h2>
+    <h2 class="section-title" data-lang="en">Two locations in Tallinn</h2>
+    <p class="section-subtitle" data-lang="et">Kristiine ja Mustamäe — mõlemas kliinikus on parkimine ja transport mugav.</p>
+    <p class="section-subtitle" data-lang="en">Kristiine and Mustamäe — both clinics have convenient parking and transport.</p>
+    <div class="locations-grid">
+      <div class="location-card featured">
+        <span class="badge">Kristiine</span>
+        <h3>Kotka Tervisemaja</h3>
+        <div class="area">Kotka 12, Tallinn</div>
+        <div class="location-detail">
+          <span class="label" data-lang="et">Telefon:</span>
+          <span class="label" data-lang="en">Phone:</span>
+          <a href="tel:+37253359966">+372 5335 9966</a>
+        </div>
+        <div class="location-detail">
+          <span class="label" data-lang="et">E-post:</span>
+          <span class="label" data-lang="en">Email:</span>
+          <a href="mailto:info@sakalahambaravi.ee">info@sakalahambaravi.ee</a>
+        </div>
+        <div class="location-detail hours">
+          <span class="label" data-lang="et">E–R:</span>
+          <span class="label" data-lang="en">Mon–Fri:</span>
+          <span>8:00 – 18:00</span>
+        </div>
+        <div class="location-detail">
+          <span class="label" data-lang="et">L–P:</span>
+          <span class="label" data-lang="en">Sat–Sun:</span>
+          <span data-lang="et">Suletud</span>
+          <span data-lang="en">Closed</span>
+        </div>
+      </div>
+      <div class="location-card">
+        <span class="badge">Mustamäe</span>
+        <h3>Tehnopoli Teaduspark</h3>
+        <div class="area">Mäealuse 2/4, korpus B, Tallinn</div>
+        <div class="location-detail">
+          <span class="label" data-lang="et">Telefon:</span>
+          <span class="label" data-lang="en">Phone:</span>
+          <a href="tel:+37253350555">+372 5335 0555</a>
+        </div>
+        <div class="location-detail">
+          <span class="label" data-lang="et">E-post:</span>
+          <span class="label" data-lang="en">Email:</span>
+          <a href="mailto:mustamae@sakalahambaravi.ee">mustamae@sakalahambaravi.ee</a>
+        </div>
+        <div class="location-detail hours">
+          <span class="label" data-lang="et">E–R:</span>
+          <span class="label" data-lang="en">Mon–Fri:</span>
+          <span>8:00 – 17:00</span>
+        </div>
+        <div class="location-detail">
+          <span class="label" data-lang="et">L–P:</span>
+          <span class="label" data-lang="en">Sat–Sun:</span>
+          <span data-lang="et">Suletud</span>
+          <span data-lang="en">Closed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="chat">
+  <div class="container">
+    <h2 data-lang="et">Proovige vestlusabiline kohe</h2>
+    <h2 data-lang="en">Try the chat assistant now</h2>
+    <p data-lang="et">Vajutage alumises paremas nurgas oleva magenta vestlusvirku ja küsige ükskõik mida.</p>
+    <p data-lang="en">Click the magenta chat bubble in the bottom right corner and ask anything.</p>
+    <div class="arrow-hint" data-lang="et">Vaadake alla paremale →</div>
+    <div class="arrow-hint" data-lang="en">Look bottom right →</div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom: 16px;">
+          <div class="logo-mark"><span>@</span></div>
+          <div class="logo-text">
+            <div class="top">SAKALA</div>
+            <div class="bottom">HAMBARAVI</div>
+          </div>
+        </div>
+        <p style="color: var(--gray-text); max-width: 320px;" data-lang="et">Hooliv suhtumine ja kogemused on muutnud patsiendid meie sõpradeks.</p>
+        <p style="color: var(--gray-text); max-width: 320px;" data-lang="en">Caring attitude and experience have made our patients into friends.</p>
+      </div>
+      <div>
+        <h4 data-lang="et">Kristiine</h4>
+        <h4 data-lang="en">Kristiine</h4>
+        <p>Kotka 12, Tallinn</p>
+        <a href="tel:+37253359966">+372 5335 9966</a>
+        <a href="mailto:info@sakalahambaravi.ee">info@sakalahambaravi.ee</a>
+      </div>
+      <div>
+        <h4 data-lang="et">Mustamäe</h4>
+        <h4 data-lang="en">Mustamäe</h4>
+        <p>Mäealuse 2/4, Tallinn</p>
+        <a href="tel:+37253350555">+372 5335 0555</a>
+        <a href="mailto:mustamae@sakalahambaravi.ee">mustamae@sakalahambaravi.ee</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-lang="et">© 2026 Sakala Hambaravi — Demo lehekülg</span>
+      <span data-lang="en">© 2026 Sakala Hambaravi — Demo page</span>
+      <span data-lang="et">Demo loodud AKTBuilds poolt</span>
+      <span data-lang="en">Demo built by AKTBuilds</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function setLang(lang) {
+    document.querySelectorAll('[data-lang]').forEach(el => {
+      if (el.tagName === 'BUTTON') return;
+      if (el.getAttribute('data-lang') === lang || el.getAttribute('data-lang')?.startsWith(lang)) {
+        el.classList.add('active');
+      } else {
+        el.classList.remove('active');
+      }
+    });
+    document.getElementById('btn-et').classList.toggle('active', lang === 'et');
+    document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    document.documentElement.lang = lang;
+  }
+</script>
+
+<!-- CHATBASE WIDGET -->
+<script>
+(function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="ZkI5DiWP778-R9eT0qzrN";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+</script>
+
+</body>
+</html>
